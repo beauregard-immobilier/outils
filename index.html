@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Beauregard · Outils</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..500&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --nuit: #051b3f;
+        --blanc: #ffffff;
+        --fond: #f7f6f3;
+        --teinte: #efede8;
+        --filet: #dedcd7;
+        --texte2: #363e4b;
+        --meta: #4a5362;
+        --vert: #4a6b5c;
+        --vert-fonce: #3b594c;
+        --nuit-meta: #a9b4c8;
+        --nuit-filet: #2c4570;
+        --r: 4px;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--fond);
+        color: var(--nuit);
+        font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        background: var(--nuit);
+        color: var(--blanc);
+        border-bottom: 1px solid var(--nuit-filet);
+        height: 56px;
+        display: flex;
+        align-items: center;
+        padding: 0 24px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 960px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .mark {
+        width: 28px;
+        height: 28px;
+        border-radius: var(--r);
+        border: 1px solid var(--nuit-meta);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Fraunces', Georgia, serif;
+        font-size: 16px;
+      }
+      .brand-name {
+        font-family: 'Fraunces', Georgia, serif;
+        font-size: 17px;
+        font-weight: 400;
+      }
+      .brand-sub {
+        color: var(--nuit-meta);
+        font-size: 13.5px;
+      }
+      main {
+        flex: 1;
+        max-width: 960px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 48px 24px 64px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 400;
+        font-size: 36px;
+        line-height: 1.1;
+        letter-spacing: -0.015em;
+      }
+      .lead {
+        margin: 0 0 36px;
+        color: var(--texte2);
+        max-width: 560px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 24px;
+        background: var(--blanc);
+        border: 1px solid var(--filet);
+        border-radius: var(--r);
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 0.15s;
+      }
+      .card:hover {
+        border-color: var(--nuit);
+      }
+      .card-tag {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--vert-fonce);
+      }
+      .card-title {
+        margin: 0;
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 400;
+        font-size: 22px;
+        line-height: 1.2;
+      }
+      .card-desc {
+        margin: 0;
+        font-size: 14px;
+        color: var(--texte2);
+        flex: 1;
+      }
+      .card-cta {
+        margin-top: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--vert-fonce);
+      }
+      footer {
+        border-top: 1px solid var(--filet);
+        padding: 16px 24px;
+        font-size: 12.5px;
+        color: var(--meta);
+      }
+      footer div {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="mark" aria-hidden="true">B</span>
+        <span class="brand-name">Beauregard</span>
+        <span class="brand-sub">/ Outils</span>
+      </div>
+    </header>
+    <main>
+      <h1>Outils web Beauregard</h1>
+      <p class="lead">
+        Utilitaires légers utilisés par l'équipe. Les fichiers ouverts restent traités localement dans votre navigateur.
+      </p>
+      <div class="grid">
+        <a class="card" href="./plans/">
+          <span class="card-tag">Plans · DWG &amp; DXF</span>
+          <h2 class="card-title">Visionneuse de plans</h2>
+          <p class="card-desc">
+            Lecture rapide de fichiers .dwg et .dxf : calques, présentations, recherche de texte, mesures avec accrochage et comparaison de deux plans.
+          </p>
+          <span class="card-cta">Ouvrir la visionneuse &rarr;</span>
+        </a>
+      </div>
+    </main>
+    <footer>
+      <div>Beauregard Immobilier · Outils web statiques (traitement local navigateur)</div>
+    </footer>
+  </body>
+</html>

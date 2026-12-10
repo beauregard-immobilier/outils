@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Beauregard · Visionneuse de plans DWG / DXF</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-BM5knuFb.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B1TJMnFp.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="brand-mark" aria-hidden="true">B</span>
+          <span class="brand-title">Beauregard</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-sub">Plans DWG · DXF</span>
+        </div>
+
+        <div id="tabs-bar" class="tabs-bar" role="tablist" aria-label="Plans ouverts"></div>
+
+        <div class="topbar-actions">
+          <button id="btn-open" class="btn-top btn-top-accent" type="button" title="Ouvrir un ou plusieurs plans (.dwg, .dxf)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Ouvrir</span>
+          </button>
+          <input id="file-input" type="file" accept=".dwg,.dxf" multiple hidden />
+          <input id="file-input-b" type="file" accept=".dwg,.dxf" hidden />
+        </div>
+      </header>
+
+      <!-- Secondary CAD toolbar (visible when a plan is open) -->
+      <div id="toolbar" class="toolbar hidden">
+        <div class="toolbar-group" role="group" aria-label="Navigation et mesures">
+          <button id="tool-pan" class="tool-btn active" type="button" title="Déplacer le plan (V)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            <span>Main</span>
+          </button>
+          <button id="tool-distance" class="tool-btn" type="button" title="Mesurer une distance (D)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+            <span>Distance</span>
+          </button>
+          <button id="tool-area" class="tool-btn" type="button" title="Mesurer une surface (A)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+            <span>Surface</span>
+          </button>
+          <button id="tool-snap" class="tool-btn active" type="button" title="Accrochage magnétique aux extrémités, milieux et centres">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></svg>
+            <span>Accrochage</span>
+          </button>
+          <button id="tool-clear-measures" class="tool-btn" type="button" title="Effacer les mesures">
+            <span>Effacer</span>
+          </button>
+        </div>
+
+        <span class="toolbar-divider" aria-hidden="true"></span>
+
+        <div class="toolbar-group" role="group" aria-label="Unités et vue">
+          <label class="unit-select-wrap" title="Unité de dessin du plan">
+            <span class="unit-label">Unité</span>
+            <select id="unit-select" class="unit-select">
+              <option value="mm">mm</option>
+              <option value="cm">cm</option>
+              <option value="m">m</option>
+              <option value="in">in</option>
+              <option value="ft">ft</option>
+            </select>
+          </label>
+          <button id="btn-fit" class="tool-btn" type="button" title="Tout cadrer (F)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span>Cadrer</span>
+          </button>
+          <button id="btn-theme" class="tool-btn" type="button" title="Basculer fond clair (papier) / fond sombre (CAO)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span id="theme-label">Fond clair</span>
+          </button>
+          <button id="btn-export-png" class="tool-btn" type="button" title="Exporter la vue courante en image PNG">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>PNG</span>
+          </button>
+        </div>
+
+        <div class="toolbar-spacer"></div>
+
+        <div class="toolbar-group" role="group" aria-label="Panneaux latéraux">
+          <button id="tab-layers" class="tool-btn active" type="button" title="Calques (L)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Calques</span>
+          </button>
+          <button id="tab-search" class="tool-btn" type="button" title="Rechercher un texte ou un lot (⌘F)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Rechercher</span>
+          </button>
+          <button id="tab-compare" class="tool-btn" type="button" title="Superposer et comparer deux plans (C)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="1"/><rect x="9" y="9" width="12" height="12" rx="1"/></svg>
+            <span>Comparer</span>
+          </button>
+          <button id="btn-toggle-sidebar" class="tool-btn tool-btn-icon" type="button" title="Afficher / masquer le panneau">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main workspace -->
+      <main class="workspace">
+        <div id="canvas-stage" class="canvas-stage">
+          <canvas id="cad-canvas" class="cad-canvas"></canvas>
+
+          <!-- Curtain draggable handle (shown in compare curtain mode) -->
+          <div id="curtain-handle" class="curtain-handle hidden" title="Glisser pour comparer Plan A et Plan B">
+            <div class="curtain-knob">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+
+          <!-- Floating measure / align banner -->
+          <div id="live-banner" class="live-banner hidden">
+            <span id="live-banner-text"></span>
+            <button id="live-banner-action" class="btn-inline hidden" type="button"></button>
+            <button id="live-banner-close" class="btn-inline-ghost" type="button" title="Quitter (Échap)">Échap</button>
+          </div>
+
+          <!-- Floating zoom controls -->
+          <div id="zoom-controls" class="zoom-controls hidden">
+            <button id="btn-zoom-in" type="button" title="Zoom avant (+)">+</button>
+            <button id="btn-zoom-out" type="button" title="Zoom arrière (−)">−</button>
+            <button id="btn-zoom-fit" type="button" title="Tout cadrer (F)">⊡</button>
+          </div>
+
+          <!-- Empty welcome / drop zone -->
+          <section id="empty-state" class="empty-state">
+            <div class="empty-card">
+              <div class="empty-eyebrow">Outil interne Beauregard</div>
+              <h1 class="empty-title">Visionneuse de plans DWG et DXF</h1>
+              <p class="empty-desc">
+                Ouvrez et comparez instantanément les plans géomètre et architecte.
+                Navigation fluide, calques, présentations, recherche de lots et mesures avec accrochage.
+              </p>
+
+              <div id="drop-box" class="drop-box" tabindex="0" role="button" aria-label="Déposer ou choisir des fichiers DWG ou DXF">
+                <div class="drop-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+                </div>
+                <div class="drop-main">Glissez vos fichiers <strong>.dwg</strong> ou <strong>.dxf</strong> ici</div>
+                <div class="drop-sub">Plusieurs plans peuvent être ouverts en même temps</div>
+                <button id="btn-empty-open" class="btn-primary" type="button">Choisir des plans sur cet ordinateur</button>
+              </div>
+
+              <div class="empty-guarantees">
+                <div class="guarantee-item">
+                  <span class="guarantee-dot"></span>
+                  <span><strong>100 % local dans le navigateur</strong> — aucun fichier n'est envoyé sur un serveur</span>
+                </div>
+                <div class="guarantee-item">
+                  <span class="guarantee-dot"></span>
+                  <span><strong>Comparaison intégrée</strong> — superposition bicolore, rideau glissant et recalage 2 points</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Drag overlay when files are dragged over an open plan -->
+          <div id="drag-overlay" class="drag-overlay hidden">
+            <div class="drag-overlay-box">
+              <div class="drag-overlay-title">Déposez pour ouvrir le(s) plan(s)</div>
+              <div class="drag-overlay-sub">Formats .dwg et .dxf · lecture locale instantanée</div>
+            </div>
+          </div>
+
+          <!-- Loading overlay -->
+          <div id="loading-overlay" class="loading-overlay hidden">
+            <div class="loading-box">
+              <div class="spinner"></div>
+              <div id="loading-title" class="loading-title">Ouverture du plan…</div>
+              <div id="loading-stage" class="loading-stage">Préparation…</div>
+              <div class="loading-bar"><div id="loading-fill" class="loading-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right side panel -->
+        <aside id="sidebar" class="sidebar hidden">
+          <!-- Layers panel -->
+          <section id="panel-layers" class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Calques</h2>
+              <span id="layers-count" class="panel-badge">0</span>
+            </div>
+            <div class="panel-controls">
+              <input id="layer-filter" class="input-field" type="search" placeholder="Filtrer les calques…" autocomplete="off" />
+              <div class="panel-btn-row">
+                <button id="btn-layers-all" class="btn-small" type="button">Tout afficher</button>
+                <button id="btn-layers-none" class="btn-small" type="button">Tout masquer</button>
+              </div>
+              <div class="panel-toggles">
+                <label class="toggle-check">
+                  <input id="chk-hatches" type="checkbox" checked />
+                  <span>Hachures &amp; aplats</span>
+                </label>
+                <label class="toggle-check">
+                  <input id="chk-texts" type="checkbox" checked />
+                  <span>Textes &amp; cotes</span>
+                </label>
+              </div>
+              <div id="layer-quick-filters" class="quick-chips hidden"></div>
+            </div>
+            <div id="layers-list" class="panel-list"></div>
+          </section>
+
+          <!-- Search text panel -->
+          <section id="panel-search" class="panel hidden">
+            <div class="panel-header">
+              <h2 class="panel-title">Rechercher dans le plan</h2>
+              <span id="search-count" class="panel-badge">0</span>
+            </div>
+            <div class="panel-controls">
+              <input id="text-search-input" class="input-field" type="search" placeholder="Ex. A01, Séjour, 2,50, S=…" autocomplete="off" />
+              <div class="panel-hint">Cliquez un résultat pour centrer et zoomer dessus.</div>
+            </div>
+            <div id="search-results" class="panel-list"></div>
+          </section>
+
+          <!-- Compare panel -->
+          <section id="panel-compare" class="panel hidden">
+            <div class="panel-header">
+              <h2 class="panel-title">Comparer deux plans</h2>
+            </div>
+            <div class="panel-scroll">
+              <div class="compare-block">
+                <div class="compare-label">Plan A (base)</div>
+                <div id="compare-doc-a-name" class="compare-doc-name">—</div>
+              </div>
+
+              <div class="compare-block">
+                <div class="compare-label">Plan B (superposé)</div>
+                <select id="compare-select-b" class="select-field">
+                  <option value="">Aucun plan sélectionné</option>
+                </select>
+                <button id="btn-open-b" class="btn-secondary-sm" type="button">Charger un fichier comme Plan B…</button>
+              </div>
+
+              <div id="compare-controls" class="compare-controls hidden">
+                <div class="compare-block">
+                  <div class="compare-label">Mode d'affichage</div>
+                  <div class="segmented" role="group">
+                    <button id="cmp-mode-bicolor" class="seg-btn active" type="button">Bicolore</button>
+                    <button id="cmp-mode-original" class="seg-btn" type="button">Origine</button>
+                    <button id="cmp-mode-curtain" class="seg-btn" type="button">Rideau</button>
+                  </div>
+                  <div id="cmp-legend" class="cmp-legend">
+                    <span><i class="swatch swatch-a"></i>Plan A</span>
+                    <span><i class="swatch swatch-b"></i>Plan B</span>
+                  </div>
+                </div>
+
+                <div id="cmp-opacity-group" class="compare-block">
+                  <label class="slider-row">
+                    <span>Opacité Plan A</span>
+                    <span id="val-opacity-a" class="num">90 %</span>
+                  </label>
+                  <input id="slider-opacity-a" type="range" min="0" max="100" value="90" />
+
+                  <label class="slider-row">
+                    <span>Opacité Plan B</span>
+                    <span id="val-opacity-b" class="num">90 %</span>
+                  </label>
+                  <input id="slider-opacity-b" type="range" min="0" max="100" value="90" />
+                </div>
+
+                <div class="compare-block">
+                  <div class="compare-label">Recalage du Plan B</div>
+                  <button id="btn-align-2pts" class="btn-primary-sm" type="button">Aligner par 1 ou 2 points sur le plan</button>
+                  <div class="scale-presets">
+                    <button class="btn-small" data-scale-preset="1" type="button">×1</button>
+                    <button class="btn-small" data-scale-preset="0.001" type="button">mm → m</button>
+                    <button class="btn-small" data-scale-preset="1000" type="button">m → mm</button>
+                    <button class="btn-small" data-scale-preset="0.01" type="button">cm → m</button>
+                  </div>
+                  <div class="transform-grid">
+                    <label>
+                      <span>Décalage X</span>
+                      <input id="cmp-offset-x" class="input-num" type="number" step="any" value="0" />
+                    </label>
+                    <label>
+                      <span>Décalage Y</span>
+                      <input id="cmp-offset-y" class="input-num" type="number" step="any" value="0" />
+                    </label>
+                    <label>
+                      <span>Échelle</span>
+                      <input id="cmp-scale" class="input-num" type="number" step="any" value="1" />
+                    </label>
+                    <label>
+                      <span>Rotation (°)</span>
+                      <input id="cmp-rot" class="input-num" type="number" step="any" value="0" />
+                    </label>
+                  </div>
+                  <div class="panel-btn-row">
+                    <button id="btn-cmp-reset" class="btn-small" type="button">Réinitialiser</button>
+                    <button id="btn-cmp-stop" class="btn-small btn-danger" type="button">Arrêter la comparaison</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <!-- Bottom status bar -->
+      <footer id="statusbar" class="statusbar">
+        <div id="layout-tabs" class="layout-tabs" role="tablist" aria-label="Espaces et présentations"></div>
+        <div class="status-meta">
+          <span id="status-warning" class="status-warning hidden"></span>
+          <span id="status-coords" class="status-coords">X 0,00 · Y 0,00</span>
+          <span id="status-stats" class="status-stats">Prêt</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Error toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  </body>
+</html>
