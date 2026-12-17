@@ -1,0 +1,122 @@
+# Déclenche automatiquement Claude Code sur les Pull Requests (revue et prise en charge)
+# ainsi que sur les mentions @claude dans les commentaires et revues GitHub.
+name: Claude Code PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  # Revue et analyse automatiques à chaque ouverture, mise à jour ou réouverture de PR
+  # (y compris les PR automatisées comme celles créées par Stitch Loop).
+  revue-automatique:
+    if: |
+      github.event_name == 'pull_request' &&
+      github.actor != 'claude[bot]' &&
+      github.actor != 'github-actions[bot]' &&
+      github.actor != 'dependabot[bot]' &&
+      github.actor != 'renovate[bot]'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: claude-pr-revue-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier l'auteur du dernier commit (anti-boucle sur synchronize)
+        id: verif-boucle
+        env:
+          EVENT_ACTION: ${{ github.event.action }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_ACTION" = "synchronize" ]; then
+            AUTHOR_INFO=$(git log -1 --pretty=format:'%an <%ae>' "$HEAD_SHA" 2>/dev/null || true)
+            echo "Auteur du dernier commit : $AUTHOR_INFO"
+            if echo "$AUTHOR_INFO" | grep -Eiq '(claude\[bot\]|41898282\+claude|noreply@anthropic\.com|github-actions\[bot\])'; then
+              echo "Commit créé par Claude ou GitHub Actions : revue ignorée pour éviter une boucle infinie."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Lancer la revue automatique par Claude
+        if: steps.verif-boucle.outputs.skip != 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          track_progress: true
+          # Autorise les PR ouvertes par des bots/apps (ex. Stitch Loop).
+          # Les boucles infinies sont bloquées par la condition `if` du job et l'étape anti-boucle ci-dessus.
+          # Les PR issues de forks restent bloquées par défaut (allow_fork_prs: false).
+          allowed_bots: "*"
+          prompt: |
+            Dépôt : ${{ github.repository }}
+            Pull Request : #${{ github.event.pull_request.number }}
+
+            Réponds toujours en français.
+            Contexte du projet : ce dépôt héberge des outils web statiques publiés sur GitHub Pages (traitement 100 % local côté navigateur, sans serveur ni données métier).
+
+            Effectue une revue complète et constructive de cette Pull Request en analysant le diff et les fichiers modifiés :
+
+            1. **Qualité du code et logique**
+               - Bugs potentiels, cas limites, gestion des erreurs et régressions.
+               - Clarté, maintenabilité et cohérence avec le reste du dépôt.
+            2. **Sécurité et confidentialité**
+               - Risques XSS, injection DOM, gestion sûre des fichiers/entrées utilisateur.
+               - Respect du principe 100 % côté client (aucune fuite de données métier vers un tiers).
+            3. **Expérience utilisateur, accessibilité et compatibilité**
+               - Ergonomie, responsive, accessibilité de base et compatibilité GitHub Pages (chemins relatifs, absence de dépendance serveur).
+            4. **Suggestions d'amélioration**
+               - Propose des améliorations concrètes et ciblées via des commentaires en ligne lorsque c'est pertinent, et un résumé clair en commentaire principal.
+
+            Termine ton résumé en rappelant qu'il suffit de répondre avec `@claude` dans un commentaire pour te demander d'appliquer des corrections ou de retravailler la PR directement.
+
+  # Mode interactif : permet à l'équipe de mentionner @claude dans un commentaire
+  # ou une revue pour demander des modifications, des corrections ou des explications.
+  assistant-claude:
+    if: |
+      github.actor != 'claude[bot]' &&
+      github.actor != 'github-actions[bot]' &&
+      (
+        (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+        (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+        (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
+      )
+    runs-on: ubuntu-latest
+    concurrency:
+      group: claude-interactif-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Exécuter Claude Code sur mention @claude
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: '--append-system-prompt "Réponds toujours en français. Ce dépôt héberge des outils web statiques publiés sur GitHub Pages (traitement 100 % local côté navigateur, sans serveur ni données métier)."'
