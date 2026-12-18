@@ -23,6 +23,25 @@ jobs:
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Vérifier les actifs WebAssembly DWG
+        run: |
+          set -euo pipefail
+          if grep -rnF "data:application/wasm;base64," plans/assets/; then
+            echo "::error::Un payload WebAssembly base64 embarqué a été détecté dans plans/assets/. Utiliser uniquement plans/wasm/libredwg-web.wasm."
+            exit 1
+          fi
+          if [ ! -f plans/wasm/libredwg-web.wasm ]; then
+            echo "::error::Le binaire externe plans/wasm/libredwg-web.wasm est manquant."
+            exit 1
+          fi
+          MAX_BYTES=4718592
+          TOTAL_BYTES=$(find plans/assets plans/wasm -type f -printf '%s\n' | awk '{s+=$1} END {print s+0}')
+          TOTAL_MB=$(awk -v b="$TOTAL_BYTES" 'BEGIN {printf "%.2f", b / 1048576}')
+          echo "Taille totale des actifs DWG (plans/assets + plans/wasm) : ${TOTAL_BYTES} octets (${TOTAL_MB} Mo, limite : 4.50 Mo)"
+          if [ "$TOTAL_BYTES" -gt "$MAX_BYTES" ]; then
+            echo "::error::La taille totale des actifs DWG (${TOTAL_MB} Mo) dépasse la limite de 4.50 Mo (${MAX_BYTES} octets)."
+            exit 1
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
