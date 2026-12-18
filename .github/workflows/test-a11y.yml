@@ -1,0 +1,28 @@
+name: Accessibilité et tests clavier (Visionneuse plans)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  a11y-playwright:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Installer Chromium pour Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Exécuter les tests Playwright et axe-core
+        run: npm run test:a11y

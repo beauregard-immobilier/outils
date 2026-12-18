@@ -1,0 +1,204 @@
+/* Accessibilité clavier, focus et commandes alternatives de la visionneuse de plans */
+
+/* Anneau de focus visible cohérent */
+.tool-btn:focus-visible,
+.btn-top:focus-visible,
+.btn-primary:focus-visible,
+.btn-primary-sm:focus-visible,
+.btn-secondary-sm:focus-visible,
+.btn-small:focus-visible,
+.seg-btn:focus-visible,
+.chip-btn:focus-visible,
+.layout-tab:focus-visible,
+.doc-tab-btn:focus-visible,
+.doc-tab-close:focus-visible,
+.layer-eye:focus-visible,
+.layer-isolate:focus-visible,
+.search-row:focus-visible,
+.curtain-step-btn:focus-visible,
+.zoom-controls button:focus-visible {
+  outline: 2px solid var(--vert, #2b6cb0);
+  outline-offset: 2px;
+}
+
+/* Groupe d'onglets latéraux dans la barre d'outils */
+.toolbar-tablist {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Utilitaire lecteur d'écran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Onglets de documents accessibles : conteneur + bouton tab + bouton fermer frère */
+.doc-tab {
+  gap: 2px;
+  padding: 0 4px 0 0;
+  cursor: default;
+}
+
+.doc-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 6px 0 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+  border-radius: var(--r);
+}
+
+.doc-tab-close {
+  min-width: 24px;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Résultats de recherche en <button> natif */
+button.search-row {
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid var(--fond);
+  background: transparent;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+button.search-row:focus-visible {
+  background: var(--fond);
+  outline-offset: -2px;
+}
+
+/* Bouton Isoler accessible au clavier (remplace display: none) */
+.layer-isolate {
+  display: inline-block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.layer-row:hover .layer-isolate,
+.layer-row:focus-within .layer-isolate,
+.layer-isolate:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Focus visible sur la poignée du rideau (role="slider") */
+.curtain-handle:focus-visible {
+  outline: none;
+}
+
+.curtain-handle:focus-visible .curtain-knob {
+  box-shadow: 0 0 0 3px var(--vert, #2b6cb0), 0 0 0 5px var(--blanc, #ffffff);
+}
+
+/* Barre de commandes au pointeur unique pour le mode Rideau */
+.curtain-controls {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--r);
+  background: var(--nuit);
+  color: var(--blanc);
+  border: 1px solid var(--nuit-meta);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.curtain-controls.hidden {
+  display: none;
+}
+
+.curtain-step-btn {
+  border: 1px solid var(--nuit-meta);
+  background: transparent;
+  color: var(--blanc);
+  border-radius: var(--r);
+  padding: 4px 8px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.curtain-step-btn:hover {
+  background: var(--nuit-haut);
+}
+
+.curtain-track {
+  position: relative;
+  width: 140px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.curtain-track-fill {
+  height: 100%;
+  background: var(--blanc);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.curtain-percent {
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ajustement compact de la barre d'outils pour éviter le débordement horizontal à 1280 px */
+@media (max-width: 1380px) {
+  .toolbar {
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 6px;
+  }
+
+  .toolbar-group {
+    gap: 3px;
+  }
+
+  .tool-btn {
+    padding-left: 7px;
+    padding-right: 7px;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+}
+
+/* Masquer le libellé du bouton raccourcis sur petits écrans comme les autres outils */
+@media (max-width: 1024px) {
+  #btn-shortcuts-toggle span {
+    display: none;
+  }
+}

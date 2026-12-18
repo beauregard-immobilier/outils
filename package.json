@@ -1,0 +1,12 @@
+{
+  "name": "beauregard-outils",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:a11y": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.51.1"
+  }
+}
