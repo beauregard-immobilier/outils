@@ -1,9 +1,11 @@
-# Publie le contenu du dépôt tel quel sur GitHub Pages, à chaque envoi sur la branche principale.
+# Contrôle les fichiers, puis publie le contenu du dépôt sur GitHub Pages, à chaque envoi sur la branche principale.
+# Sur une proposition de modification (pull request), seul le contrôle tourne.
 name: Publier le site
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,18 +13,36 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
-  publier:
+  verifier:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aucun binaire WebAssembly en base64 dans les bundles (AGENTS.md)
+        run: |
+          set -euo pipefail
+          TROUVES=$(find . -path ./.git -prune -o -path '*/assets/*.js' -type f -print0 | xargs -0 -r grep -lF 'data:application/wasm' || true)
+          if [ -n "$TROUVES" ]; then
+            echo "::error::Binaire WebAssembly en base64 (data:application/wasm) dans un bundle : le servir comme fichier à part (ex. plans/wasm/) et le charger par son adresse."
+            echo "$TROUVES"
+            exit 1
+          fi
+          echo "Aucun data:application/wasm dans */assets/*.js."
+
+  publier:
+    needs: verifier
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Retirer les consignes internes du site publié
+        run: rm -f CLAUDE.md AGENTS.md
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
